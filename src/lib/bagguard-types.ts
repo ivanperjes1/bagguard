@@ -103,9 +103,9 @@ export type ScanLog = {
   created_at: string;
 };
 
-export type ScanLogPageData = {
-  rows: ScanLog[];
+export interface ScanLogPageData {
+  rows: ScanLogRecord[];
   total: number;
   page: number;
   pageSize: number;
-};
+}
