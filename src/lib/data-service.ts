@@ -873,3 +873,9 @@ export async function setStaffRole(input: { email: string; role: StaffRole }): P
 
   return { success: true as const };
 }
+export interface ScanLogPageData {
+  rows: ScanLogRecord[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
