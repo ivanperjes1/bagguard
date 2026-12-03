@@ -709,14 +709,15 @@ export async function getReportPage(input: {
 }
 
 export async function getScanLogPage(input: {
-  query: string;
-  status: ScanStatus | '';
-  page: number;
+  query?: string;
+  status?: ScanStatus | '';
+  date?: string;          // YYYY-MM-DD
+  page?: number;
 }): Promise<ScanLogPageData> {
   await requireRole();
 
-  const query = input.query.trim().toLocaleLowerCase().slice(0, 80);
-  const page = Math.max(1, Math.floor(input.page));
+  const query = (input.query ?? '').trim().toLocaleLowerCase().slice(0, 80);
+  const page = Math.max(1, Math.floor(input.page ?? 1));
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 
@@ -725,7 +726,17 @@ export async function getScanLogPage(input: {
     .select('*', { count: 'exact' })
     .order('created_at', { ascending: false });
 
-  if (input.status) q = q.eq('status', input.status);
+  // Date filter (whole day in UTC)
+  if (input.date) {
+    const start = `${input.date}T00:00:00.000Z`;
+    const end = `${input.date}T23:59:59.999Z`;
+    q = q.gte('created_at', start).lte('created_at', end);
+  }
+
+  if (input.status) {
+    q = q.eq('status', input.status);
+  }
+
   if (query) {
     q = q.or(
       `searched_usn.ilike.%${query}%,checkpoint_name.ilike.%${query}%,operator_name.ilike.%${query}%`,

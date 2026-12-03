@@ -94,10 +94,18 @@ export interface ReportPageData {
   page: number;
   pageSize: number;
 }
+export type ScanLog = {
+  id: string;
+  searched_usn: string;
+  checkpoint_name: string;
+  operator_name: string;
+  status: string;
+  created_at: string;
+};
 
-export interface ScanLogPageData {
-  rows: ScanLogRecord[];
+export type ScanLogPageData = {
+  rows: ScanLog[];
   total: number;
   page: number;
   pageSize: number;
-}
+};
